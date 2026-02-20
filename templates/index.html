@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔗 Acortador Dinámico de URLs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .helper-text {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .info-box {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-small {
+            padding: 8px 20px;
+            font-size: 0.9em;
+        }
+
+        .campanas-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .campana-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .campana-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .campana-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .campana-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .campana-info-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .campana-info-item .label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .campana-info-item .value {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .campana-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .urls-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .urls-table.show {
+            display: table;
+        }
+
+        .urls-table th,
+        .urls-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .urls-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .urls-table tr:hover {
+            background: #f8f9ff;
+        }
+
+        .url-code {
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .badge-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .badge-warning {
+            background: #ff9800;
+            color: white;
+        }
+
+        .badge-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #667eea;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔗 Acortador Dinámico de URLs</h1>
+            <p>Sistema inteligente de rotación de enlaces para SMS Marketing</p>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard">
+            <div class="stat-card">
+                <div class="number" id="stat-campanas">0</div>
+                <div class="label">Campañas</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="stat-urls">0</div>
+                <div class="label">URLs Generadas</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="stat-usos">0</div>
+                <div class="label">SMS Enviados</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="stat-clicks">0</div>
+                <div class="label">Clicks Totales</div>
+            </div>
+        </div>
+
+        <!-- Contenido Principal -->
+        <div class="main-content">
+            <!-- Nueva Campaña -->
+            <div class="section">
+                <h2>➕ Nueva Campaña</h2>
+
+                <div class="info-box">
+                    <strong>💡 ¿Cómo funciona?</strong>
+                    <p>Crea una campaña con múltiples URLs cortas que rotan automáticamente. Cada URL se usa X veces, luego cambia a la siguiente. Todas redirigen al mismo destino.</p>
+                </div>
+
+                <form id="form-campana">
+                    <div class="form-group">
+                        <label>📝 Nombre de la Campaña</label>
+                        <input type="text" id="nombre" placeholder="Ej: Pagos Davivienda" required>
+                        <div class="helper-text">Identificador interno de la campaña</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🎯 URL Destino</label>
+                        <input type="url" id="url_destino" placeholder="https://bit.ly/pago123" required>
+                        <div class="helper-text">URL a donde redirigen todas las URLs cortas</div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>🔄 Rotar cada</label>
+                            <input type="number" id="rotar_cada" value="15" min="1" required>
+                            <div class="helper-text">Cambiar URL cada X mensajes</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>🔢 Cantidad de URLs</label>
+                            <input type="number" id="cantidad_urls" value="10" min="1" max="100" required>
+                            <div class="helper-text">Total de URLs a generar</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">🚀 Crear Campaña</button>
+                </form>
+
+                <div class="result" id="result"></div>
+            </div>
+
+            <!-- Campañas Activas -->
+            <div class="section">
+                <h2>📋 Campañas Activas</h2>
+                <div class="campanas-list" id="campanas-list">
+                    <p style="text-align: center; color: #999; padding: 40px;">
+                        No hay campañas creadas aún. Crea tu primera campaña arriba.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de URLs -->
+    <div class="modal" id="modal-urls">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📊 URLs de la Campaña</h3>
+                <button class="close-btn" onclick="cerrarModal()">×</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // Cargar estadísticas
+        function cargarEstadisticas() {
+            fetch('/api/stats')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('stat-campanas').textContent = data.total_campanas || 0;
+                    document.getElementById('stat-urls').textContent = data.total_urls || 0;
+                    document.getElementById('stat-usos').textContent = data.total_usos || 0;
+                    document.getElementById('stat-clicks').textContent = data.total_clicks || 0;
+                });
+        }
+
+        // Cargar campañas
+        function cargarCampanas() {
+            fetch('/api/campanas')
+                .then(res => res.json())
+                .then(campanas => {
+                    const container = document.getElementById('campanas-list');
+                    
+                    if (campanas.length === 0) {
+                        container.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">No hay campañas creadas aún.</p>';
+                        return;
+                    }
+
+                    container.innerHTML = campanas.map(c => {
+                        const porcentaje = c.total_urls > 0 ? Math.round((c.total_usos || 0) / (c.total_urls * c.rotar_cada) * 100) : 0;
+                        const estado = porcentaje < 50 ? 'success' : porcentaje < 90 ? 'warning' : 'danger';
+                        
+                        return `
+                            <div class="campana-card">
+                                <div class="campana-header">
+                                    <div>
+                                        <div class="campana-title">${c.nombre}</div>
+                                        <span class="badge badge-${estado}">${c.activa ? 'Activa' : 'Pausada'}</span>
+                                    </div>
+                                    <div class="campana-actions">
+                                        <button class="btn btn-primary btn-small" onclick="verUrls(${c.id})">Ver URLs</button>
+                                        <button class="btn btn-danger btn-small" onclick="eliminarCampana(${c.id})">Eliminar</button>
+                                    </div>
+                                </div>
+
+                                <div class="campana-info">
+                                    <div class="campana-info-item">
+                                        <div class="label">URL Destino</div>
+                                        <div class="value" style="font-size: 0.9em; word-break: break-all;">${c.url_destino}</div>
+                                    </div>
+                                    <div class="campana-info-item">
+                                        <div class="label">URLs Generadas</div>
+                                        <div class="value">${c.total_urls || 0}</div>
+                                    </div>
+                                    <div class="campana-info-item">
+                                        <div class="label">Rotar cada</div>
+                                        <div class="value">${c.rotar_cada} mensajes</div>
+                                    </div>
+                                    <div class="campana-info-item">
+                                        <div class="label">Total Usos</div>
+                                        <div class="value">${c.total_usos || 0}</div>
+                                    </div>
+                                </div>
+
+                                <div class="progress-bar">
+                                    <div class="progress-bar-fill" style="width: ${porcentaje}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                });
+        }
+
+        // Ver URLs de una campaña
+        function verUrls(campanaId) {
+            fetch(`/api/campanas/${campanaId}/urls`)
+                .then(res => res.json())
+                .then(urls => {
+                    const modal = document.getElementById('modal-urls');
+                    const body = document.getElementById('modal-body');
+                    
+                    const dominio = window.location.origin;
+                    
+                    body.innerHTML = `
+                        <table class="urls-table show">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Usos</th>
+                                    <th>Clicks</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${urls.map(u => {
+                                    const porcentaje = Math.round((u.usos / u.max_usos) * 100);
+                                    const estado = u.usos >= u.max_usos ? 'Completa' : 'Activa';
+                                    const badge = u.usos >= u.max_usos ? 'badge-danger' : 'badge-success';
+                                    
+                                    return `
+                                        <tr>
+                                            <td>
+                                                <span class="url-code">${dominio}/${u.codigo}</span>
+                                            </td>
+                                            <td>${u.usos} / ${u.max_usos}</td>
+                                            <td>${u.clicks || 0}</td>
+                                            <td><span class="badge ${badge}">${estado}</span></td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                    
+                    modal.classList.add('show');
+                });
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal-urls').classList.remove('show');
+        }
+
+        // Eliminar campaña
+        function eliminarCampana(id) {
+            if (!confirm('¿Estás seguro de eliminar esta campaña y todas sus URLs?')) {
+                return;
+            }
+
+            fetch(`/api/campanas/${id}`, { method: 'DELETE' })
+                .then(res => res.json())
+                .then(data => {
+                    cargarCampanas();
+                    cargarEstadisticas();
+                });
+        }
+
+        // Crear campaña
+        document.getElementById('form-campana').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const result = document.getElementById('result');
+            result.classList.remove('show');
+
+            const data = {
+                nombre: document.getElementById('nombre').value,
+                url_destino: document.getElementById('url_destino').value,
+                rotar_cada: document.getElementById('rotar_cada').value,
+                cantidad_urls: document.getElementById('cantidad_urls').value
+            };
+
+            try {
+                const response = await fetch('/api/campanas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const res = await response.json();
+
+                if (res.status === 'ok') {
+                    result.className = 'result show success';
+                    result.innerHTML = `
+                        <strong>✅ Campaña creada exitosamente</strong>
+                        <p>${res.urls_generadas.length} URLs generadas</p>
+                    `;
+                    
+                    this.reset();
+                    cargarCampanas();
+                    cargarEstadisticas();
+                } else {
+                    result.className = 'result show error';
+                    result.innerHTML = `<strong>❌ Error:</strong> ${res.message}`;
+                }
+            } catch (error) {
+                result.className = 'result show error';
+                result.innerHTML = `<strong>❌ Error de conexión:</strong> ${error.message}`;
+            }
+        });
+
+        // Cerrar modal al hacer click fuera
+        document.getElementById('modal-urls').addEventListener('click', function(e) {
+            if (e.target === this) {
+                cerrarModal();
+            }
+        });
+
+        // Cargar datos al iniciar
+        cargarEstadisticas();
+        cargarCampanas();
+        setInterval(cargarEstadisticas, 10000); // Actualizar cada 10 segundos
+    </script>
+</body>
+</html>
